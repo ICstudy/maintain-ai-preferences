@@ -40,7 +40,7 @@ async function run(){
  assert.ok(await find('#download').isDisabled());
  await click('#toggle');assert.ok(await find('#help').isVisible());await click('#toggle');
  pass('Empty on first open, no auto-fill, six record types');
- const seed=await download('#seed');assert.equal(seed.name,'AI-Memory-v0.1.1-rc.2.zip');
+ const seed=await download('#seed');assert.equal(seed.name,'AI-Memory-v0.1.1.zip');
  const data=fs.readFileSync(root,'utf8').match(/const starterBase64='([A-Za-z0-9+/=]+)'/)[1];
  assert.ok(seed.data.equals(Buffer.from(data,'base64')));
  pass('Actual starter ZIP download matches embedded library');

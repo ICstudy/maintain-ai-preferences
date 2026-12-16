@@ -4,9 +4,7 @@
 
 让上次改了三遍才定下来的要求，出现在下次的第一稿里。这个技能帮你从聊天里提炼出**最后选了什么、为什么这样改、下次怎么做**。小结可以存成普通 Markdown 文件，换个 AI 也能用。
 
-> **Windows 复验版 v0.1.1-rc.2**　这次重点核对同名技能冲突和安装后的使用提醒。请将完整包全部解压后测试。[Windows 复验步骤](tests/README.md)
-
-**[交给 AI 安装](INSTALL.md)** · [下载本次复验完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.2/Maintain-AI-Preferences-v0.1.1-rc.2.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
+**[交给 AI 安装](INSTALL.md)** · [下载 v0.1.1 正式版完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1/Maintain-AI-Preferences-v0.1.1.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
 
 > **给代装的 AI**　请按[安装说明](INSTALL.md)先检查用户级与项目级是否有同名技能。安装成功后，把说明开头的三行直接告诉用户，包括新项目收尾时机、旧项目如何补做和小结去向。
 
@@ -24,6 +22,8 @@
 ```text
 $maintain-ai-preferences 总结一下项目
 ```
+
+**用你平时的 AI 就能试。** 找一项你记得很清楚的决定，看看小结有没有说对。哪些要求只适用于这一次？哪些事还没确认？AI 提出的建议要和已确认的事实分开写。若答偏了，请它找出你当时的原话，再对照检查。也可以用[虚构的聚餐菜单](tests/README.md)试一遍。
 
 **拿到小结后**，先核对内容。默认只在对话里给出结果，不会自动扫描其他聊天或写入记忆库。下次把相关几行贴到新对话，或把小结存进自己的 `AI-Memory/Projects/`，授权 AI 读取那一篇就行。
 
@@ -60,16 +60,16 @@ $maintain-ai-preferences 总结一下项目
 把下面这句话发给能安装技能的 AI。希望多个旧项目都能用时，选用户级安装。
 
 ```text
-请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1-rc.2/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
+请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
 ```
 
-当前仓库已加入安装提醒和周报示例。原 v0.1.0 下载包保持原样。只复制文件、不提供对话回执的工具可能跳过提醒，遇到这种情况可以点选技能，问一句“刚装好，怎么开始？”
+安装成功后，代装的 AI 应主动告诉你什么时候总结、旧项目怎么补做，以及小结留在哪里。如果安装工具只复制文件，没给出提醒，可以点选技能，问一句“刚装好，怎么开始？”
 
 ## 第一次使用，选一种方式就好
 
 - **想在 Codex 里复盘**　按[安装说明](INSTALL.md)装好技能。在原项目里选中技能就能开始，不用先建库。
 - **想先试试本地记忆库**　把本包全部解压，双击 `Start.html`。点击“下载空白记忆库”，解压到自己的私人目录。用普通文件夹就可以，也可放进已有的 Obsidian 库，注意不要覆盖同名文件。
-- **只用聊天工具**　复制[手动提示词](prompts/Manual.md)里需要的几句，连同选好的材料一起发给 AI。保留原有个性化设置。
+- **只用聊天工具**　复制[手动提示词](prompts/Manual.md)里需要的几句，连同选好的材料一起发给 AI。无需另装模型，也不用替换已有的个性化设置。自动调用技能需要客户端支持。
 
 工作台里的“项目交接”可以生成 Markdown 文件。下载后把文件移到个人记忆库的 `Projects/`。需要换窗口时，用“准备交接”选择相关文件，检查全文后再分享。[使用指南与旧记录兼容说明](docs/Guide.md) · [隐私与权限](docs/Privacy.md)
 

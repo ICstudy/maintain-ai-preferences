@@ -2,13 +2,15 @@
 
 **Start with a project you already finished.** Reopen the Codex conversation where you settled on the final version. Turn the decisions you made there into a short Markdown note you can bring to your next task.
 
-Windows release candidate v0.1.1-rc.2 · [中文说明](README.md)
+[中文说明](README.md) · [Installation guide in Chinese](INSTALL.md)
 
-> Windows verification is pending. Extract the full kit and open `Start.html`. [Test instructions in Chinese](tests/README.md).
+**[Download the v0.1.1 release (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1/Maintain-AI-Preferences-v0.1.1.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
 
-**[Download the test kit (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.2/Maintain-AI-Preferences-v0.1.1-rc.2.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
+**For the AI installing this skill**　Follow [INSTALL.md](INSTALL.md). Check both user and project locations before copying. If another copy is active, stop and let the user know. After verifying the installation, tell the user where the skill is available and include all three tips in your reply.
 
-**Installing for someone else?** Follow [INSTALL.md](INSTALL.md). Check both user and project locations before copying. If another copy is active, stop and let the user know. After verifying the installation, tell the user to send “Summarize this project” at the end of each project. Mention that they can revisit older chats one by one while the relevant messages and the skill are available. The recap stays in that conversation by default.
+1. Send “Summarize this project” in the original chat when a project ends. If the skill does not activate, select it and send the request again.
+2. Revisit older projects one chat at a time while the chat can continue, the relevant messages are visible and the skill is available.
+3. The recap stays in the chat by default. Saving it to a memory library is a separate step.
 
 ## Ask for a recap when you finish
 
@@ -24,7 +26,7 @@ Automatic activation can be inconsistent. Select `maintain-ai-preferences` in th
 $maintain-ai-preferences Summarize this project. What did I choose, why, and what should we do next time?
 ```
 
-The original v0.1.0 assets predate these installation tips. Use the test kit above for the new installer and weekly update example. For multiple projects, put the entire skill folder in `.agents/skills/` under your home directory. For one project, use that project's `.agents/skills/` directory. Choose one location and check for an existing copy before installing.
+**Try it with the AI you already use.** Pick a decision you remember and check whether the recap gets it right. Watch for one-off exceptions and feedback that is still pending. Check that suggestions appear separately from confirmed decisions. You do not need to download a model. If the answer drifts, ask for the exact lines where you made the decision. You can also paste those lines into a regular chat. Automatic skill invocation requires a compatible client.
 
 The recap stays in the conversation by default. Check the details, then paste the relevant lines into a new chat or save the note in your private `AI-Memory/Projects/` folder and authorize access to that file. Installing the skill does not scan your chat history or save notes automatically.
 
@@ -48,6 +50,16 @@ A useful first draft could look like this.
 
 This time you have a plan, so the section returns. You didn't have to explain the order again.
 
+## Installing the skill
+
+Send this request to an assistant that can install Codex skills.
+
+```text
+Please install this Codex skill using https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1/INSTALL.md and tell me how to use it when you finish.
+```
+
+For multiple projects, use the `.agents/skills/` directory under your home directory. For one project, use the project's `.agents/skills/` directory. Choose one location, check for existing copies, and keep the entire skill folder together. If your installer only copies files, select the skill and ask “How do I get started?”
+
 ## Using the offline kit
 
 The offline workbench, templates and skill are written in Chinese. You can use your own language for notes. A local folder works on its own. Obsidian is optional.
@@ -65,4 +77,4 @@ The offline workbench, templates and skill are written in Chinese. You can use y
 
 This release does not train a model, harvest chat logs, host an MCP service, modify personalized instructions, or synchronize devices. Local storage does not prevent a cloud AI from processing material that you send to it.
 
-**Editing records**　This test build counts field lines to preserve headings and literal `未记录` values. It checks the final UTF-8 file size before download (256 KiB maximum). Special Windows filenames receive a prefix. Keep a backup, especially for older records. In v0.1.0 an optional field containing just `未记录` could also mean a blank field. When prompted, check that value against the original. Use a text editor if the section boundaries are ambiguous. See the [guide in Chinese](docs/Guide.md).
+**Editing records**　The workbench counts lines in each field to preserve headings and literal `未记录` values. It checks the final UTF-8 file size before download (256 KiB maximum). Special Windows filenames receive a prefix. Keep a backup, especially for older records. In v0.1.0 an optional field containing just `未记录` could also mean a blank field. When prompted, check that value against the original. Use a text editor if the section boundaries are ambiguous. See the [guide in Chinese](docs/Guide.md).

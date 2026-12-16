@@ -56,7 +56,7 @@ nav button[aria-pressed=true]:not(:disabled):hover{background:#175b49;color:whit
 <body>
 <header><div class="wrap bar"><div class="brand">
 <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#175b49"/><path d="M8 12 18 7 28 12 18 17Z" fill="#f6deb4"/><path d="m8 18 10 5 10-5m-20 6 10 5 10-5" fill="none" stroke="#faffef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<span class="wordmark">Maintain AI Preferences</span><span class="tiny">MAP</span><span class="ver">v0.1.1-rc.2</span></div><div class="info"><i></i><span>仅在本页处理</span><div class="library"><button class="seed" id="seed">下载空白记忆库</button><button class="plain" id="toggle" aria-expanded="false" aria-controls="help">使用说明</button></div></div></div></header>
+<span class="wordmark">Maintain AI Preferences</span><span class="tiny">MAP</span><span class="ver">v0.1.1</span></div><div class="info"><i></i><span>仅在本页处理</span><div class="library"><button class="seed" id="seed">下载空白记忆库</button><button class="plain" id="toggle" aria-expanded="false" aria-controls="help">使用说明</button></div></div></div></header>
 <main class="wrap"><div id="seedMsg" aria-live="polite"></div>
 <noscript>此工具需要浏览器启用 JavaScript。也可以直接在 AI-Memory 文件夹中按 Start.md 手动填写。</noscript>
 <section class="card" id="help" hidden><div class="how">
@@ -374,7 +374,7 @@ const starterBase64='UEsDBBQAAAAIAAAAIQAkD1im7QEAAOkCAAAcAAAAQUktTWVtb3J5L0Nhc2V
 on('seed','click',()=>{
  const bytes=Uint8Array.from(atob(starterBase64),c=>c.charCodeAt(0));
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
- a.href=url;a.download='AI-Memory-v0.1.1-rc.2.zip';document.body.append(a);a.click();a.remove();
+ a.href=url;a.download='AI-Memory-v0.1.1.zip';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),20000);
  byId('seedMsg').textContent='已请求下载空白库。解压到新位置，打开 AI-Memory 中的 Start.md。已有同名目录时请勿覆盖。';
 });

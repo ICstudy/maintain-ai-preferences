@@ -16,7 +16,7 @@
 
 ## 第一步　选范围，先查重
 
-从 `ICstudy/maintain-ai-preferences` 的 `v0.1.1-rc.2` 标签或同版完整包获取 `skills/maintain-ai-preferences/`。如果用户明确指定了版本，以指定版本为准。**不要同时安装两份。**
+从 `ICstudy/maintain-ai-preferences` 的 `v0.1.1` 标签或同版完整包获取 `skills/maintain-ai-preferences/`。如果用户明确指定了版本，以指定版本为准。**不要同时安装两份。**
 
 - **用户级**　多个项目共用。目标在用户主目录的 `.agents/skills/maintain-ai-preferences/`。
 - **项目级**　只在用户指定的项目使用。目标在该项目根目录的 `.agents/skills/maintain-ai-preferences/`。
@@ -73,7 +73,7 @@ python3 -IB install.py --verify "安装目录/maintain-ai-preferences"
 
 暂时看不到技能时，可重启 Codex 后检查列表。静默复制工具不会发送聊天消息，此时可以点选技能，问一句“刚装好，怎么开始？”
 
-安装不需要读写用户记忆、扫描旧对话、修改个性化提示词、安装 Obsidian 或创建后台任务。也不替用户建立任何笔记。
+安装不需要读写用户记忆、扫描旧对话、修改个性化提示词、安装 Obsidian 或创建后台任务。也不替用户建立任何笔记。直接使用用户平时的 AI 即可，安装时无需另装模型或运行开发测试。
 
 **回复前最后检查**　用户从回复中能看出新项目在什么时候发、旧项目如何逐个补做、小结默认留在哪里吗？核对成功时直接给出开头三行，无需用户再看链接。
 
