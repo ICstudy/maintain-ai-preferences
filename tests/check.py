@@ -75,7 +75,7 @@ class Starter(unittest.TestCase):
             self.assertEqual(s.count("```") % 2, 0)
             for ref in re.findall(r"\]\(([^)]+)\)", s):
                 if ref in {
-                    "https://github.com/ICstudy/maintain-ai-preferences/archive/refs/heads/main.zip",
+                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip",
                     "https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0",
                 }:
                     self.assertIn(name, {"README.md", "README.en.md"})

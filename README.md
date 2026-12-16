@@ -4,7 +4,9 @@
 
 让上次改了三遍才定下来的要求，出现在下次的第一稿里。这个技能帮你从聊天里提炼出**最后选了什么、为什么这样改、下次怎么做**。小结可以存成普通 Markdown 文件，换个 AI 也能用。
 
-**[交给 AI 安装](INSTALL.md)** · [下载当前完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/archive/refs/heads/main.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
+> **Windows 复验版 v0.1.1-rc.1**　这是预发布版。用完整包测试，先全部解压，再打开 `Start.html`。[Windows 复验步骤](tests/README.md)
+
+**[交给 AI 安装](INSTALL.md)** · [下载本次复验完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
 
 > **给代装的 AI**　请按[安装说明](INSTALL.md)核对文件。成功后，直接在回复里告诉用户下面两种用法，带上可复制的原句。
 
@@ -58,7 +60,7 @@ $maintain-ai-preferences 总结一下项目
 把下面这句话发给能安装技能的 AI。希望多个旧项目都能用时，选用户级安装。
 
 ```text
-请按 https://github.com/ICstudy/maintain-ai-preferences/blob/main/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
+请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1-rc.1/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
 ```
 
 当前仓库已加入安装提醒和周报示例。原 v0.1.0 下载包保持原样。只复制文件、不提供对话回执的工具可能跳过提醒，遇到这种情况可以点选技能，问一句“刚装好，怎么开始？”
@@ -66,10 +68,10 @@ $maintain-ai-preferences 总结一下项目
 ## 第一次使用，选一种方式就好
 
 - **想在 Codex 里复盘**　按[安装说明](INSTALL.md)装好技能。在原项目里选中技能就能开始，不用先建库。
-- **想先试试本地记忆库**　下载上方的当前完整包，全部解压后双击 `Start.html`。点击“下载空白记忆库”，解压到自己的私人目录。用普通文件夹就可以，也可放进已有的 Obsidian 库，注意不要覆盖同名文件。
+- **想先试试本地记忆库**　把本包全部解压，双击 `Start.html`。点击“下载空白记忆库”，解压到自己的私人目录。用普通文件夹就可以，也可放进已有的 Obsidian 库，注意不要覆盖同名文件。
 - **只用聊天工具**　复制[手动提示词](prompts/Manual.md)里需要的几句，连同选好的材料一起发给 AI。保留原有个性化设置。
 
-工作台里的“项目交接”可以生成 Markdown 文件。下载后把文件移到个人记忆库的 `Projects/`。需要换窗口时，用“准备交接”选择相关文件，检查全文后再分享。[使用指南和 v0.1.0 已知限制](docs/Guide.md) · [隐私与权限](docs/Privacy.md)
+工作台里的“项目交接”可以生成 Markdown 文件。下载后把文件移到个人记忆库的 `Projects/`。需要换窗口时，用“准备交接”选择相关文件，检查全文后再分享。[使用指南与旧记录兼容说明](docs/Guide.md) · [隐私与权限](docs/Privacy.md)
 
 ## 怎样让 AI 越用越懂你
 

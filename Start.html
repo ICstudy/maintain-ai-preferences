@@ -56,7 +56,7 @@ nav button[aria-pressed=true]:not(:disabled):hover{background:#175b49;color:whit
 <body>
 <header><div class="wrap bar"><div class="brand">
 <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#175b49"/><path d="M8 12 18 7 28 12 18 17Z" fill="#f6deb4"/><path d="m8 18 10 5 10-5m-20 6 10 5 10-5" fill="none" stroke="#faffef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<span class="wordmark">Maintain AI Preferences</span><span class="tiny">MAP</span><span class="ver">v0.1.0</span></div><div class="info"><i></i><span>仅在本页处理</span><div class="library"><button class="seed" id="seed">下载空白记忆库</button><button class="plain" id="toggle" aria-expanded="false" aria-controls="help">使用说明</button></div></div></div></header>
+<span class="wordmark">Maintain AI Preferences</span><span class="tiny">MAP</span><span class="ver">v0.1.1-rc.1</span></div><div class="info"><i></i><span>仅在本页处理</span><div class="library"><button class="seed" id="seed">下载空白记忆库</button><button class="plain" id="toggle" aria-expanded="false" aria-controls="help">使用说明</button></div></div></div></header>
 <main class="wrap"><div id="seedMsg" aria-live="polite"></div>
 <noscript>此工具需要浏览器启用 JavaScript。也可以直接在 AI-Memory 文件夹中按 Start.md 手动填写。</noscript>
 <section class="card" id="help" hidden><div class="how">
@@ -114,6 +114,8 @@ const guards={
  Methods:'已按所列条件验证过该方法。',
  'Review-Later':'已获得暂存这条疑点的许可，并会保存在日常库外。'
 };
+const MAX_NOTE=256*1024;
+const requiredCount=kind=>kind==='Methods'?3:(kind==='Context'||kind==='Preferences'?2:1);
 const store=types.map(()=>Object.create(null));
 let active=0, data=store[0];
 const current=()=>types[active];
@@ -139,7 +141,7 @@ function part(container,key,label,hint,mode='text'){
 function select(i){
  active=i;data=store[i];const t=current();
  show('loaded',!!data.original);byId('loaded').classList.remove('fail');
- byId('loaded').textContent=data.original?'正在修订记录。下载会生成单独的新稿，请确认后手动合并，保留一个有效版本。':'';
+ byId('loaded').textContent=data.original?'正在修订记录。下载会生成单独的新稿，请确认后手动合并，保留一个有效版本。'+(data.legacyInfo||''):'';
  Array.from(byId('kinds').children).forEach((n,j)=>press(n,i===j));
  show('example',i===0);byId('typeHint').textContent=t.hint+'。';
  const fields=byId('fields');fields.replaceChildren();
@@ -162,23 +164,30 @@ function value(k){return (data[k]||'').trim()}
 function hasDraft(){return Object.keys(data).some(k=>k!=='ok'&&value(k))}
 function filename(str,revised=false){
  let base=Array.from(str.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]/gu,'-')).slice(0,50).join('').replace(/^[. ]+|[. ]+$/g,'');
- if(!base||/^(con|prn|aux|nul|com\d|lpt\d|_template|start)(\.|$)/i.test(base))base='记录-'+(base||today);
+ if(!base||/^(?:con|prn|aux|nul|(?:com|lpt)[0-9¹²³]|_template|start) *(?:\.|$)/iu.test(base))base='记录-'+(base||today);
  return base+(revised?'_修订':'')+'.md';
 }
 function render(){
  const t=current(),ok=!guards[t.dir]||data.ok;
- const needed=t.dir==='Methods'?3:(t.dir==='Context'||t.dir==='Preferences'?2:1);
+ const needed=requiredCount(t.dir);
  const ready=ok&&value('title')&&value('src')&&t.fields.slice(0,needed).every((_,i)=>value('line'+i));
- const rows=['# '+(value('title')||t.title),'','- 类别　'+t.title,'- 记录日期　'+(data.original||today),...(data.original?['- 最近修订　'+today]:[]),
+ const rows=['# '+(value('title')||t.title),'','- 类别　'+t.title,'- 记录日期　'+(data.original||today),'- 最近修订　'+today,
  '- 发生或确认日期　'+(value('date')||'未注明'),'- 来源　'+(value('src')||'待填写'),'- 状态　'+(ok?t.status:'草稿，尚未确认')];
- t.fields.forEach(([k],i)=>rows.push('','## '+k,'',value('line'+i)||'未记录'));
+ // Count whole lines so literal headings and empty fields round-trip without escaping the Markdown.
+ const values=t.fields.map((_,i)=>data['line'+i]||'');
+ rows.push('- 字段行数　'+values.map(v=>v?v.split('\n').length:0).join(','));
+ t.fields.forEach(([k],i)=>rows.push('','## '+k,'',values[i]||'未记录'));
  const content=hasDraft()?rows.join('\n')+'\n':'';
  byId('preview').value=content;
- byId('count').textContent=count(content);
+ const bytes=new TextEncoder().encode(content).byteLength;
+ const issue=bytes>MAX_NOTE?'这篇记录超过 256 KiB。请拆成几篇，或复制正文到文本编辑器保存。':
+  content.includes('\0')?'正文中含有空字符，请清理后再下载。':'';
+ byId('count').textContent=bytes>MAX_NOTE?'超过 256 KiB':count(content);
  byId('target').textContent=(t.dir==='Review-Later'?'库外 / ':'AI-Memory / ')+t.dir+' / '+filename(value('title')||t.example,!!data.original);
- byId('copy').disabled=byId('download').disabled=!ready;
+ byId('copy').disabled=!ready;
+ byId('download').disabled=!ready||!!issue;
  const list=['标题','依据来源',...t.fields.slice(0,needed).map(([k])=>k)];
- status('msg',ready?'':(!ok&&hasDraft()?'请核实条目并勾选底部确认。':'必填项为'+list.join('、')+'。'));
+ status('msg',issue||(ready?'':(!ok&&hasDraft()?'请核实条目并勾选底部确认。':'必填项为'+list.join('、')+'。')));
  byId('msg').classList.toggle('soft',!hasDraft());
 }
 function resetCurrent(){
@@ -195,7 +204,7 @@ on('example','click',()=>{
 });
 
 function parseRecord(body){
- const lines=body.replace(/\r\n?/g,'\n').trimEnd().split('\n');
+ const lines=body.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
  const need=(test)=>{if(!test)throw new Error('structure')};
  const take=prefix=>{
   const line=lines.shift();
@@ -216,13 +225,46 @@ function parseRecord(body){
  fields.date=date==='未注明'?'':checkDay(date);
  fields.src=take('- 来源　');need(fields.title.length<=140&&fields.src.length<=140);
  need(take('- 状态　')===info.status);
- const pieces=lines.join('\n').split(/\n## /);
- need(pieces.shift()===''&&pieces.length===info.fields.length);
- info.fields.forEach(([key],i)=>{
-  const head=key+'\n\n', item=pieces[i];need(item.startsWith(head));
-  const answer=item.slice(head.length).trim();need(answer);
-  fields['line'+i]=answer==='未记录'?'':answer;
- });
+ if(lines[0]?.startsWith('- 字段行数　')){
+  const sizes=take('- 字段行数　').split(',');
+  need(sizes.length===info.fields.length);
+  let pos=0;
+  info.fields.forEach(([key],i)=>{
+   need(/^(?:0|[1-9][0-9]{0,5})$/.test(sizes[i]));
+   const size=Number(sizes[i]);
+   need(lines[pos++]===''&&lines[pos++]==='## '+key&&lines[pos++]==='');
+   if(!size){
+    need(lines[pos++]==='未记录');
+    fields['line'+i]='';
+   }else{
+    need(pos+size<=lines.length);
+    const answer=lines.slice(pos,pos+size).join('\n');
+    need(answer.length>0);
+    fields['line'+i]=answer;
+    pos+=size;
+   }
+  });
+  need(pos===lines.length);
+ }else{
+  // Older exports have no line counts. Accept only unambiguous template boundaries.
+  const sections=lines.join('\n').trimEnd();
+  const starts=info.fields.map(([key])=>{
+   const mark='\n## '+key+'\n\n', pos=sections.indexOf(mark);
+   need(pos>=0&&pos===sections.lastIndexOf(mark));
+   return {pos,body:pos+mark.length};
+  });
+  need(starts[0].pos===0);
+  starts.forEach(({body},i)=>{
+   const end=starts[i+1]?.pos??sections.length;
+   need(body<end);
+   const answer=sections.slice(body,end).trim();
+   need(answer);
+   if(answer==='未记录'&&i>=requiredCount(info.dir)){
+    fields['line'+i]='';
+    fields.legacyInfo='旧版选填项里的“未记录”可能是占位文字，已按空白载入。请对照原文件核对。';
+   }else fields['line'+i]=answer;
+  });
+ }
  return {idx,fields};
 }
 on('openNote','click',()=>byId('loadNote').click());
@@ -230,16 +272,18 @@ on('loadNote','change',async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  byId('openNote').disabled=true;
  try{
-  if(file.size>256*1024||!/\.(md|markdown)$/i.test(file.name))throw new Error('format');
+  if(file.size>MAX_NOTE)throw new Error('limit');
+  if(!/\.(md|markdown)$/i.test(file.name))throw new Error('format');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
   if(raw.includes('\0'))throw new Error('binary');
   const {idx,fields}=parseRecord(raw);
   if(Object.keys(store[idx]).some(k=>k!=='ok'&&String(store[idx][k]).trim())
    &&!confirm('“'+types[idx].title+'”已有本页草稿，打开记录会替换该草稿。继续吗？'))return;
   store[idx]=fields;select(idx);
- }catch{
+ }catch(err){
   show('loaded',true);byId('loaded').classList.add('fail');
-  byId('loaded').textContent='没有导入。仅支持本工作台导出的标准记录（最多 256 KiB）。自定义笔记请在文本编辑器中修改。';
+  byId('loaded').textContent=err.message==='limit'?'没有导入。文件超过 256 KiB，请用文本编辑器打开原文。':
+   '没有导入。仅支持本工作台导出的标准记录。字段边界不明或格式已改动时，请用文本编辑器核对原文。';
  }finally{byId('openNote').disabled=false}
 });
 function switchMode(writing){
@@ -249,7 +293,7 @@ function switchMode(writing){
 on('writeTab','click',()=>switchMode(true));on('shareTab','click',()=>switchMode(false));
 on('toggle','click',()=>{const hide=byId('help').hidden;show('help',hide);byId('toggle').setAttribute('aria-expanded',String(hide))});
 function download(id,n,where){
- const b=byId(id).value;if(!b.trim())return;
+ const b=byId(id).value;if(!b.trim()||(id==='preview'&&byId('download').disabled))return;
  const a=document.createElement('a');const url=URL.createObjectURL(new Blob([b],{type:'text/markdown;charset=utf-8'}));
  a.href=url;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
  status(where,'已请求浏览器下载，请确认实际保存位置。',true);
@@ -297,7 +341,7 @@ on('choose','click',()=>byId('pick').click());
 on('pick','change',async e=>{
  const files=Array.from(e.target.files);e.target.value='';
  if(!files.length||busy)return;
- if(items.length+files.length>8||[...items,...files].reduce((n,f)=>n+f.size,0)>256*1024){
+ if(items.length+files.length>8||[...items,...files].reduce((n,f)=>n+f.size,0)>MAX_NOTE){
   status('inputMsg','请控制在 8 份和合计 256 KiB 以内。本次未添加。');return;
  }
  if(!canRebuild())return;
@@ -330,7 +374,7 @@ const starterBase64='UEsDBBQAAAAIAAAAIQAkD1im7QEAAOkCAAAcAAAAQUktTWVtb3J5L0Nhc2V
 on('seed','click',()=>{
  const bytes=Uint8Array.from(atob(starterBase64),c=>c.charCodeAt(0));
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
- a.href=url;a.download='AI-Memory-v0.1.0.zip';document.body.append(a);a.click();a.remove();
+ a.href=url;a.download='AI-Memory-v0.1.1-rc.1.zip';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),20000);
  byId('seedMsg').textContent='已请求下载空白库。解压到新位置，打开 AI-Memory 中的 Start.md。已有同名目录时请勿覆盖。';
 });

@@ -2,9 +2,11 @@
 
 **Start with a project you already finished.** Reopen the Codex conversation where you settled on the final version. Turn the decisions you made there into a short Markdown note you can bring to your next task.
 
-Local starter kit · [中文说明](README.md)
+Windows release candidate v0.1.1-rc.1 · [中文说明](README.md)
 
-**[Download the current kit (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/archive/refs/heads/main.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
+> Windows verification is pending. Extract the full kit and open `Start.html`. [Test instructions in Chinese](tests/README.md).
+
+**[Download the test kit (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
 
 **Installing for someone else?** Follow [INSTALL.md](INSTALL.md). After verifying the installation, tell the user directly to ask for a recap at the end of each project and to revisit older chats individually with the same request. Include the words “Summarize this project.”
 
@@ -22,7 +24,7 @@ Automatic activation can be inconsistent. Select `maintain-ai-preferences` in th
 $maintain-ai-preferences Summarize this project. What did I choose, why, and what should we do next time?
 ```
 
-The original v0.1.0 assets predate these installation tips. Use the current branch for the new installer and weekly update example. For multiple projects, put the entire skill folder in `.agents/skills/` under your home directory. For one project, use that project's `.agents/skills/` directory. Choose one location and check for an existing copy before installing.
+The original v0.1.0 assets predate these installation tips. Use the test kit above for the new installer and weekly update example. For multiple projects, put the entire skill folder in `.agents/skills/` under your home directory. For one project, use that project's `.agents/skills/` directory. Choose one location and check for an existing copy before installing.
 
 The recap stays in the conversation by default. Check the details, then paste the relevant lines into a new chat or save the note in your private `AI-Memory/Projects/` folder and authorize access to that file. Installing the skill does not scan your chat history or save notes automatically.
 
@@ -63,4 +65,4 @@ The offline workbench, templates and skill are written in Chinese. You can use y
 
 This release does not train a model, harvest chat logs, host an MCP service, modify personalized instructions, or synchronize devices. Local storage does not prevent a cloud AI from processing material that you send to it.
 
-**Editing in v0.1.0**　Keep the original Markdown file. Use a text editor for files over 256 KiB, fields containing level-two Markdown headings, or a field whose entire value is `未记录`. The last case can reopen as a blank field. On Windows, give files ordinary names and avoid reserved names such as `COM¹` and `LPT²`. See the [guide in Chinese](docs/Guide.md).
+**Editing records**　This test build counts field lines to preserve headings and literal `未记录` values. It checks the final UTF-8 file size before download (256 KiB maximum). Special Windows filenames receive a prefix. Keep a backup, especially for older records. In v0.1.0 an optional field containing just `未记录` could also mean a blank field. When prompted, check that value against the original. Use a text editor if the section boundaries are ambiguous. See the [guide in Chinese](docs/Guide.md).
