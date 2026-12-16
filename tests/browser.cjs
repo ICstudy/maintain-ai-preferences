@@ -45,7 +45,8 @@ async function run(){
  assert.ok(seed.data.equals(Buffer.from(data,'base64')));
  pass('Actual starter ZIP download matches embedded library');
  await click('#example');const demo=await read('#preview');
- assert.match(demo,/地下礼堂/);assert.match(demo,/异地报名/);
+ assert.match(demo,/虚构示例 · 团队周报/);assert.match(demo,/以后先写本周结果/);
+ assert.match(demo,/那次省略了下周计划/);assert.match(demo,/把下周计划写回来/);
  const sample=await download('#download');assert.equal(sample.data.toString(),demo);
  await click('#copy');assert.equal(await page.evaluate(()=>window.testClip),demo);
  pass('Project export, byte identity and clipboard channel (mocked)');
@@ -109,7 +110,7 @@ async function run(){
  assert.equal(await count('#chosen li'),2);
  await fill('#request','继续下一轮');
  assert.match(await read('#packet'),/继续下一轮/);
- assert.match(await read('#packet'),/异地报名/);
+ assert.match(await read('#packet'),/以后先写本周结果/);
  assert.match(await read('#packet'),/先确定日期/);
  assert.doesNotMatch(await read('#packet'),/项目甲\.md/);
  await fill('#packet','只分享这一句');
@@ -117,7 +118,7 @@ async function run(){
  const note=await download('#shareDownload');assert.equal(note.data.toString(),'只分享这一句');
  await click('#shareCopy');assert.equal(await page.evaluate(()=>window.testClip),'只分享这一句');
  page.once('dialog',d=>d.accept());await click('#chosen button:first-of-type >> nth=0');
- assert.equal(await count('#chosen li'),1);assert.doesNotMatch(await read('#packet'),/异地报名/);
+ assert.equal(await count('#chosen li'),1);assert.doesNotMatch(await read('#packet'),/以后先写本周结果/);
  pass('User-selected notes, redactions preserved on cancel, handoff export, remove');
  const base=await read('#packet');
  for(const [files,re] of [

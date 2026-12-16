@@ -15,13 +15,15 @@ SKILL = ROOT / "skills" / "maintain-ai-preferences"
 KINDS = {"Projects", "Cases", "Preferences", "Methods", "Context"}
 TEMPLATES = {"AI-Memory/Start.md"} | {"AI-Memory/" + k + "/_template.md" for k in KINDS}
 FILES = TEMPLATES | {
-    "LICENSE", "README.md", "README.en.md", "Start.html",
+    "INSTALL.md", "install.py", "LICENSE", "README.md", "README.en.md", "Start.html",
     "Review-Later/_template.md", "examples/Two-windows.md", "prompts/Manual.md",
     "docs/Guide.md", "docs/Privacy.md", "evals/Scenarios.md",
     "skills/maintain-ai-preferences/SKILL.md",
+    "skills/maintain-ai-preferences/LICENSE",
+    "skills/maintain-ai-preferences/agents/openai.yaml",
     "skills/maintain-ai-preferences/references/records.md",
     "skills/maintain-ai-preferences/references/review.md",
-    "tests/check.py", "tests/browser.cjs", "tests/README.md",
+    "tests/test_install.py", "tests/check.py", "tests/browser.cjs", "tests/README.md",
 }
 
 
@@ -59,6 +61,7 @@ class Starter(unittest.TestCase):
     def test_license(self):
         s = (ROOT / "LICENSE").read_text(encoding="utf-8")
         self.assertTrue(s.startswith("MIT License\n\nCopyright (c) 2026 ICstudy"))
+        self.assertEqual((SKILL / "LICENSE").read_text(encoding="utf-8"), s)
         self.assertIn("Permission is hereby granted", s)
         self.assertIn("THE SOFTWARE IS PROVIDED", s)
 
@@ -69,9 +72,10 @@ class Starter(unittest.TestCase):
             s = (ROOT / name).read_text(encoding="utf-8")
             self.assertTrue(s.strip())
             self.assertEqual(s.count("~~~") % 2, 0)
+            self.assertEqual(s.count("```") % 2, 0)
             for ref in re.findall(r"\]\(([^)]+)\)", s):
                 if ref in {
-                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.0/Maintain-AI-Preferences-v0.1.0.zip",
+                    "https://github.com/ICstudy/maintain-ai-preferences/archive/refs/heads/main.zip",
                     "https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0",
                 }:
                     self.assertIn(name, {"README.md", "README.en.md"})
@@ -84,7 +88,7 @@ class Starter(unittest.TestCase):
         front, body = s.removeprefix("---\n").split("\n---\n", 1)
         self.assertEqual(front.splitlines()[0], "name: " + SKILL.name)
         self.assertTrue(1 <= len(json.loads(front.splitlines()[1].split(": ", 1)[1])) <= 1024)
-        self.assertIn('version: "0.1.0"', front)
+        self.assertIn('version: "0.1.1"', front)
         self.assertLess(len(body.splitlines()), 500)
         self.assertFalse((SKILL / "scripts").exists())
 
@@ -109,7 +113,7 @@ class Starter(unittest.TestCase):
             self.assertEqual(re.findall("^## (.+)$", raw, re.M), [f[0] for f in t["fields"]])
             self.assertIn(t["title"], raw)
             self.assertIn(t["status"], raw)
-            self.assertNotIn("海岸读书会", raw)
+            self.assertNotIn("虚构示例", raw)
 
     def test_local_page(self):
         page = Page()

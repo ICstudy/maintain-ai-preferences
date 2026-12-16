@@ -190,7 +190,7 @@ on('entry','submit',e=>e.preventDefault());
 on('clear','click',resetCurrent);
 on('example','click',()=>{
  if(!resetCurrent())return;
- Object.assign(data,{title:'虚构示例 · 海岸读书会',src:'模拟活动记录',line0:'现场签到与异地报名。',line1:'本场用纸质签到，保留异地报名链接。',line2:'彩排扫码通过，换到地下礼堂后，三台手机都无法联网。',line3:'志愿者反馈已切换。散场后尚未核对人数。',line4:'下次换场先试扫码、提交和查到记录。网络正常可恢复扫码，异地报名另行判断。'});
+ Object.assign(data,{title:'虚构示例 · 团队周报',src:'模拟的定稿反馈',line0:'给团队写周报，让同事一眼看到进展和需要协助的事。',line1:'以后先写本周结果，再单列需要谁帮忙、最晚哪天。',line2:'按周一到周五列流水账，结果不够醒目。上周写周报时，下一周的安排还没定，所以那次省略了下周计划。',line3:'已确认团队周报的顺序。其他类型的报告还没有约定。',line4:'这周如果有了明确计划，就把下周计划写回来。'});
  select(active);status('msg','这是虚构示例，试用后请清空，不要作为真实记忆。',true);
 });
 

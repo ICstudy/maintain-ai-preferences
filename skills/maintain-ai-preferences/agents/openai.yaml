@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintain AI Preferences"
+  short_description: "项目结束时发「总结一下项目」，以前的项目也可以回到原对话各发一次"
+  default_prompt: "$maintain-ai-preferences 总结一下项目，说明最后选了什么、为什么改、下次该保留什么。只给草稿。"
