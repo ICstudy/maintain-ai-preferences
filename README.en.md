@@ -2,13 +2,13 @@
 
 **Start with a project you already finished.** Reopen the Codex conversation where you settled on the final version. Turn the decisions you made there into a short Markdown note you can bring to your next task.
 
-Windows release candidate v0.1.1-rc.1 · [中文说明](README.md)
+Windows release candidate v0.1.1-rc.2 · [中文说明](README.md)
 
 > Windows verification is pending. Extract the full kit and open `Start.html`. [Test instructions in Chinese](tests/README.md).
 
-**[Download the test kit (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
+**[Download the test kit (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.2/Maintain-AI-Preferences-v0.1.1-rc.2.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
 
-**Installing for someone else?** Follow [INSTALL.md](INSTALL.md). After verifying the installation, tell the user directly to ask for a recap at the end of each project and to revisit older chats individually with the same request. Include the words “Summarize this project.”
+**Installing for someone else?** Follow [INSTALL.md](INSTALL.md). Check both user and project locations before copying. If another copy is active, stop and let the user know. After verifying the installation, tell the user to send “Summarize this project” at the end of each project. Mention that they can revisit older chats one by one while the relevant messages and the skill are available. The recap stays in that conversation by default.
 
 ## Ask for a recap when you finish
 

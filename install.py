@@ -10,11 +10,11 @@ SOURCE = Path(__file__).resolve().parent / "skills" / NAME
 FILES = ("LICENSE", "agents/openai.yaml", "references/records.md",
          "references/review.md", "SKILL.md")
 
-# Always include both next steps in a successful, user-visible receipt.
+# The same three-line receipt is shown in the two installation guides.
 TIPS = (
-    "项目结束时，在原对话里主动发「总结一下项目」。如果技能没有自动触发，就点选 maintain-ai-preferences，再发这句话。",
-    "以前的项目也能马上用。只要旧聊天还能继续、关键记录还在，就可以逐个回到旧项目的原对话，各发一次「总结一下项目」。先挑一个反复改过的试试。",
-    "小结默认留在对话里。核对后，把有用的几行带到下一次对话，或另存为自己的 Markdown 笔记。",
+    "新项目结束时，在原对话发「总结一下项目」。没触发时，点选 maintain-ai-preferences 再发。",
+    "以前的项目也能用。只要旧聊天能继续、关键记录还在、该项目能用这个技能，就逐个回到原对话，各发一次「总结一下项目」。",
+    "小结默认留在对话里，不会自动写入记忆库。可以把有用的几行带到下次对话。",
 )
 
 
@@ -49,7 +49,51 @@ def verify(target, expected):
         raise InstallError("同名技能与当前版本不一致。请先备份并核对差异，未覆盖原件。")
 
 
-def write_new(target, expected):
+def present(path):
+    # Include broken links. An inaccessible path is not a safe negative.
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def canonical(path):
+    return Path(os.path.abspath(path.expanduser()))
+
+
+def slot(folder):
+    return folder / ".agents" / "skills" / NAME
+
+
+def project_roots(project):
+    """Only known skill paths, from the selected folder to the nearest Git root."""
+    yield project
+    upper = []
+    for directory in (project, *project.parents):
+        if directory != project:
+            upper.append(directory)
+        if present(directory / ".git"):
+            yield from upper
+            break
+
+
+def location_id(path):
+    # Resolve parent aliases without following a symlink in the named skill itself.
+    return path.parent.resolve() / path.name
+
+
+def check_conflicts(target, locations):
+    chosen = location_id(target)
+    hits = [label for path, label in locations.items()
+            if path != target and present(path) and location_id(path) != chosen]
+    if hits:
+        raise InstallError(
+            "发现同名技能，位置为" + "、".join(dict.fromkeys(hits)) +
+            "。已停止，未覆盖旧副本。请先核对现有版本和使用范围，只保留一个生效来源。")
+
+
+def write_new(target, expected, locations):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.mkdir()  # Exclusive creation. Write SKILL.md last, after its dependencies.
     files, directories = [], [target]
@@ -63,6 +107,7 @@ def write_new(target, expected):
                 files.append(path)
                 stream.write(expected[name])
         verify(target, expected)
+        check_conflicts(target, locations)
     except BaseException:
         # Clean up only what this invocation created, never a pre-existing directory.
         for path in reversed(files):
@@ -84,30 +129,48 @@ def run(args):
     if ("\nname: " + NAME + "\n" not in skill or
             not all(line in skill for line in TIPS)):
         raise InstallError("安装说明与技能不匹配，请使用同一版本的完整包。")
+    home = canonical(Path.home())
+    personal = slot(home)
+    codex_home = canonical(Path(os.environ.get("CODEX_HOME") or home / ".codex"))
+    codex_skill = codex_home / "skills" / NAME
+    project = canonical(Path.cwd())
     if args.verify is not None:
-        target = args.verify.expanduser()
+        target = canonical(args.verify)
         if target.name != NAME or target.resolve() == SOURCE:
             raise InstallError("请提供独立的已安装技能目录，不要选择源码目录。")
-        verify(target, expected)
-        return "已核对目标目录的全部技能文件，与此版本一致。", False
+        user_slots = {location_id(personal), location_id(codex_skill)}
+        project_scope = (location_id(target) not in user_slots and
+                         target.parent.name == "skills" and target.parent.parent.name == ".agents")
+        if project_scope:
+            project = target.parents[2]
+    else:
+        project_scope = args.project is not None
+        if project_scope:
+            project = canonical(args.project)
+            if project.resolve() == home.resolve():
+                raise InstallError("项目目录与用户主目录相同。请指定独立项目，或选用户级安装。")
+        root = project if project_scope else home
+        if not root.is_dir() or is_link(root):
+            raise InstallError("请选择一个已存在的普通目录。")
+        target = slot(root)
 
-    root = Path.home() if args.user else args.project.expanduser()
-    if not root.is_dir() or is_link(root):
-        raise InstallError("请选择一个已存在的普通目录。")
-    parent = root / ".agents" / "skills"
-    if is_link(parent.parent) or is_link(parent):
+    if is_link(target.parent.parent) or is_link(target.parent):
         raise InstallError("技能目录含链接，请手动核对目标后安装。")
-    target = parent / NAME
-    # Avoid installing a second copy over a Codex-specific installation.
-    codex = Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex"))
-    other = codex / "skills" / NAME
-    if args.user and other.resolve() != target.resolve() and os.path.lexists(other):
-        raise InstallError("另一个 Codex 技能目录已有同名技能，未重复安装。请先核对版本。")
-    if os.path.lexists(target):
+    locations = {personal: "用户级 .agents 目录", codex_skill: "用户级 Codex 技能目录"}
+    for folder in project_roots(project):
+        locations.setdefault(slot(folder), "当前项目" if folder == project else "上级仓库目录")
+    check_conflicts(target, locations)
+    already = present(target)
+    if already or args.verify is not None:
         verify(target, expected)
-        return "同一版本已存在，已复核文件，未重复安装。", not args.user
-    write_new(target, expected)
-    return "技能文件安装完成，已逐一回读核对。", not args.user
+    if args.check:
+        return ("目标已是相同版本。" if already else "已检查常用位置。") + "仅检查，未写入。", None
+    if args.verify is not None:
+        return "已核对目标目录的全部技能文件，与此版本一致。", project_scope
+    if already:
+        return "同一版本已存在，已复核文件，未重复安装。", project_scope
+    write_new(target, expected, locations)
+    return "技能文件安装完成，已逐一回读核对。", project_scope
 
 
 def main():
@@ -116,7 +179,10 @@ def main():
     scope.add_argument("--user", action="store_true", help="给当前用户的多个 Codex 项目使用")
     scope.add_argument("--project", type=Path, metavar="DIR", help="仅用于指定项目")
     scope.add_argument("--verify", type=Path, metavar="SKILL_DIR", help="只读核对已安装目录")
+    parser.add_argument("--check", action="store_true", help="只查常用范围是否冲突，不安装")
     args = parser.parse_args()
+    if args.verify is not None and args.check:
+        parser.error("--check 仅与 --user 或 --project 配合使用。")
     try:
         message, limited = run(args)
     except (InstallError, OSError, UnicodeError, RuntimeError) as err:
@@ -124,13 +190,15 @@ def main():
         print("未完成安装验证。" + reason, file=sys.stderr)
         return 1
     print(message)
+    if limited is None:
+        return 0
     if limited:
-        print("本次仅装在指定项目。其他旧项目也要能选到该技能，才能在那里使用。")
-    print("请将以下两条用法直接告诉用户。")
-    print("1. " + TIPS[0])
-    print("2. " + TIPS[1])
-    print(TIPS[2])
-    print("如果暂时看不到技能，请重启 Codex 后检查技能列表。")
+        print("本次仅装在指定项目。")
+    elif args.user:
+        print("本次为用户级安装，可在多个项目使用。")
+    print("如列表中暂时找不到技能，可重启 Codex 后再检查。")
+    print("请在最终回复里直接保留以下三行。")
+    print("\n".join(TIPS))
     return 0
 
 

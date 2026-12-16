@@ -4,11 +4,11 @@
 
 让上次改了三遍才定下来的要求，出现在下次的第一稿里。这个技能帮你从聊天里提炼出**最后选了什么、为什么这样改、下次怎么做**。小结可以存成普通 Markdown 文件，换个 AI 也能用。
 
-> **Windows 复验版 v0.1.1-rc.1**　这是预发布版。用完整包测试，先全部解压，再打开 `Start.html`。[Windows 复验步骤](tests/README.md)
+> **Windows 复验版 v0.1.1-rc.2**　这次重点核对同名技能冲突和安装后的使用提醒。请将完整包全部解压后测试。[Windows 复验步骤](tests/README.md)
 
-**[交给 AI 安装](INSTALL.md)** · [下载本次复验完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
+**[交给 AI 安装](INSTALL.md)** · [下载本次复验完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.2/Maintain-AI-Preferences-v0.1.1-rc.2.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
 
-> **给代装的 AI**　请按[安装说明](INSTALL.md)核对文件。成功后，直接在回复里告诉用户下面两种用法，带上可复制的原句。
+> **给代装的 AI**　请按[安装说明](INSTALL.md)先检查用户级与项目级是否有同名技能。安装成功后，把说明开头的三行直接告诉用户，包括新项目收尾时机、旧项目如何补做和小结去向。
 
 ## 项目收尾时，主动把这句话发给 AI
 
@@ -60,7 +60,7 @@ $maintain-ai-preferences 总结一下项目
 把下面这句话发给能安装技能的 AI。希望多个旧项目都能用时，选用户级安装。
 
 ```text
-请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1-rc.1/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
+请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1-rc.2/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
 ```
 
 当前仓库已加入安装提醒和周报示例。原 v0.1.0 下载包保持原样。只复制文件、不提供对话回执的工具可能跳过提醒，遇到这种情况可以点选技能，问一句“刚装好，怎么开始？”

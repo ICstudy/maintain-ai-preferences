@@ -75,7 +75,7 @@ class Starter(unittest.TestCase):
             self.assertEqual(s.count("```") % 2, 0)
             for ref in re.findall(r"\]\(([^)]+)\)", s):
                 if ref in {
-                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.1/Maintain-AI-Preferences-v0.1.1-rc.1.zip",
+                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1-rc.2/Maintain-AI-Preferences-v0.1.1-rc.2.zip",
                     "https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0",
                 }:
                     self.assertIn(name, {"README.md", "README.en.md"})
@@ -88,7 +88,10 @@ class Starter(unittest.TestCase):
         front, body = s.removeprefix("---\n").split("\n---\n", 1)
         self.assertEqual(front.splitlines()[0], "name: " + SKILL.name)
         self.assertTrue(1 <= len(json.loads(front.splitlines()[1].split(": ", 1)[1])) <= 1024)
-        self.assertIn('version: "0.1.1"', front)
+        self.assertIn('version: "0.1.1-rc.2"', front)
+        receipt = body.split("~~~text\n", 1)[1].split("\n~~~", 1)[0]
+        self.assertEqual(len(receipt.splitlines()), 3)
+        self.assertIn(receipt, (ROOT / "INSTALL.md").read_text(encoding="utf-8"))
         self.assertLess(len(body.splitlines()), 500)
         self.assertFalse((SKILL / "scripts").exists())
 
