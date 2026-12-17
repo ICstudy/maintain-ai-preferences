@@ -1,14 +1,21 @@
 """Optional offline installer. Only copies the named skill after an explicit choice."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import stat
 import sys
+import uuid
+import zipfile
 
 NAME = "maintain-ai-preferences"
 SOURCE = Path(__file__).resolve().parent / "skills" / NAME
 FILES = ("LICENSE", "agents/openai.yaml", "references/records.md",
          "references/review.md", "SKILL.md")
+# Only --upgrade uses release fingerprints. See fingerprint() for the format.
+# v0.1.1 from ICstudy/maintain-ai-preferences, commit 77797f137abd.
+OLD_SHA256 = "1aafbe0f3221ba648a05f8d68f38cd4d424b10d8df89a7ce4815f112e7101b8d"
+PACKAGE_SHA256 = "b96144b435ff98dbd3c6571f56d2c7e22ba790460eb838ad85c840b5bc6b3bfe"
 
 # The same three-line receipt is shown in the two installation guides.
 TIPS = (
@@ -23,29 +30,46 @@ class InstallError(Exception):
 
 
 def is_link(path):
-    if path.is_symlink():
-        return True
-    if not path.exists():
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
         return False
-    return bool(getattr(path.lstat(), "st_file_attributes", 0)
-                & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
-def payload(root):
-    if is_link(root) or not root.is_dir():
-        raise InstallError("找不到完整技能目录，或目录是链接。请检查所选位置。")
+def payload(root, strict=False):
+    entries = set()
+    for folder in (root, root / "agents", root / "references"):
+        if is_link(folder) or not folder.is_dir():
+            raise InstallError("找不到完整技能目录，或目录是链接。请检查所选位置。")
+        if strict:
+            entries.update(p.relative_to(root).as_posix() for p in folder.iterdir())
+    if strict and entries != set(FILES) | {"agents", "references"}:
+        raise InstallError("技能目录有额外、改名或缺失的条目。请保留原件，手动核对。")
     result = {}
     for name in FILES:
         p = root / name
-        if (is_link(p.parent) or is_link(p) or not p.is_file()
+        if (is_link(p) or not p.is_file() or (strict and p.stat().st_nlink != 1)
                 or not 0 < p.stat().st_size <= 262144):
             raise InstallError("技能文件缺失或格式异常，请检查 " + name)
         result[name] = p.read_bytes()
     return result
 
 
+def fingerprint(files):
+    """Hash sorted names and SHA-256 digests. Allow whole-file Git CRLF checkouts."""
+    digest = hashlib.sha256()
+    for name in sorted(FILES):
+        data = files[name]
+        if b"\n" not in data.replace(b"\r\n", b""):
+            data = data.replace(b"\r\n", b"\n")
+        digest.update(name.encode("ascii") + b"\0" + hashlib.sha256(data).digest())
+    return digest.hexdigest()
+
+
 def verify(target, expected):
-    if payload(target) != expected:
+    if payload(target, strict=True) != expected:
         raise InstallError("同名技能与当前版本不一致。请先备份并核对差异，未覆盖原件。")
 
 
@@ -104,28 +128,99 @@ def write_new(target, expected, locations):
                 path.parent.mkdir()
                 directories.append(path.parent)
             with path.open("xb") as stream:
-                files.append(path)
+                files.append((path, os.fstat(stream.fileno()), expected[name]))
                 stream.write(expected[name])
         verify(target, expected)
         check_conflicts(target, locations)
     except BaseException:
         # Clean up only what this invocation created, never a pre-existing directory.
-        for path in reversed(files):
+        for path, created, data in reversed(files):
             try:
-                path.unlink()
+                if (not is_link(target) and not is_link(path.parent)
+                        and os.path.samestat(created, path.lstat())
+                        and path.stat().st_size <= len(data) and data.startswith(path.read_bytes())):
+                    path.unlink()
             except OSError:
                 pass
         for path in reversed(directories):
             try:
-                path.rmdir()
+                if not is_link(target) and not is_link(path):
+                    path.rmdir()
             except OSError:
                 pass
         raise
 
 
+def backup_old(path, previous):
+    # A ZIP next to skills/, never another discoverable copy inside skills/.
+    created = None
+    try:
+        with path.open("xb") as stream:
+            created = os.fstat(stream.fileno())
+            with zipfile.ZipFile(stream, "w") as archive:
+                for name in FILES:
+                    archive.writestr(name, previous[name])
+            stream.flush()
+            os.fsync(stream.fileno())
+        with zipfile.ZipFile(path) as archive:
+            if (archive.namelist() != list(FILES)
+                    or any(archive.read(name) != previous[name] for name in FILES)):
+                raise zipfile.BadZipFile("backup mismatch")
+    except (OSError, RuntimeError, zipfile.BadZipFile) as err:
+        try:
+            if created and os.path.samestat(created, path.lstat()):
+                path.unlink()
+        except OSError:
+            pass
+        raise InstallError("备份写入或核对失败，原安装未改动。请检查权限及空间。") from err
+
+
+def upgrade(target, previous, expected, locations):
+    # Never replace individual files in an existing directory. Keep the original
+    # intact until both the backup and the new installation have been verified.
+    backup = target.parent.parent / (NAME + "-v0.1.1-" + uuid.uuid4().hex[:12] + ".zip")
+    saved = backup.with_suffix(".old")
+    relative = backup.relative_to(target.parents[2]).as_posix()
+    backup_old(backup, previous)
+    verify(target, previous)
+    check_conflicts(target, locations)
+    if present(saved):
+        raise InstallError("暂存目录已存在，原安装未改动。")
+    target.rename(saved)
+    try:
+        verify(saved, previous)
+        write_new(target, expected, locations)
+    except BaseException as err:
+        try:
+            if present(target):
+                raise InstallError("目标目录仍被占用。")
+            saved.rename(target)
+            verify(target, previous)
+        except (InstallError, OSError, RuntimeError) as rollback:
+            raise InstallError(
+                "升级失败，无法确认已恢复。请保留现场，核对原目录及同名 .old 暂存目录。"
+                "先移走异常副本，再将以下备份解压至空的原技能目录。" + relative) from rollback
+        raise InstallError("升级失败，原版已恢复并逐份核对。备份位于 " + relative) from err
+    try:
+        verify(saved, previous)
+        for name in FILES:
+            (saved / name).unlink()
+        (saved / "agents").rmdir()
+        (saved / "references").rmdir()
+        saved.rmdir()
+    except (InstallError, OSError, RuntimeError) as err:
+        raise InstallError("新版已核对，旧版暂存目录未清理完。请检查同名 .old 目录。"
+                           "备份位于 " + relative) from err
+    return "已从 v0.1.1 升级，五份文件均已回读核对。备份位于 " + relative
+
+
 def run(args):
-    expected = payload(SOURCE)
-    skill = expected["SKILL.md"].decode("utf-8")
+    if args.upgrade and is_link(SOURCE.parent):
+        raise InstallError("升级包技能目录含链接，请使用完整发行包。")
+    expected = payload(SOURCE, strict=args.upgrade)
+    if args.upgrade and fingerprint(expected) != PACKAGE_SHA256:
+        raise InstallError("升级包技能文件与公开版不符。请使用完整发行包。")
+    skill = expected["SKILL.md"].decode("utf-8").replace("\r\n", "\n")
     if ("\nname: " + NAME + "\n" not in skill or
             not all(line in skill for line in TIPS)):
         raise InstallError("安装说明与技能不匹配，请使用同一版本的完整包。")
@@ -161,6 +256,21 @@ def run(args):
         locations.setdefault(slot(folder), "当前项目" if folder == project else "上级仓库目录")
     check_conflicts(target, locations)
     already = present(target)
+    if args.upgrade:
+        if not already:
+            raise InstallError("目标范围没有已安装技能。升级不会新装。")
+        previous = payload(target, strict=True)
+        installed = fingerprint(previous)
+        if installed == PACKAGE_SHA256:
+            # Both are the current release. Preserve the installed line endings
+            # and use the actual original bytes for the second read.
+            expected = previous
+        else:
+            if installed != OLD_SHA256:
+                raise InstallError("仅支持升级未经改动的公开版 v0.1.1。请保留原件，手动核对。")
+            if args.check:
+                return "可从公开版 v0.1.1 升级。仅检查，未写入。", None
+            return upgrade(target, previous, expected, locations), project_scope
     if already or args.verify is not None:
         verify(target, expected)
     if args.check:
@@ -174,15 +284,17 @@ def run(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="离线安装或核对 Maintain AI Preferences。")
+    parser = argparse.ArgumentParser(description="离线安装或核对 Maintain AI Preferences。",
+                                     allow_abbrev=False)
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--user", action="store_true", help="给当前用户的多个 Codex 项目使用")
     scope.add_argument("--project", type=Path, metavar="DIR", help="仅用于指定项目")
     scope.add_argument("--verify", type=Path, metavar="SKILL_DIR", help="只读核对已安装目录")
-    parser.add_argument("--check", action="store_true", help="只查常用范围是否冲突，不安装")
+    parser.add_argument("--check", action="store_true", help="只检查，不安装或升级")
+    parser.add_argument("--upgrade", action="store_true", help="仅升级当前范围的原装公开版 v0.1.1")
     args = parser.parse_args()
-    if args.verify is not None and args.check:
-        parser.error("--check 仅与 --user 或 --project 配合使用。")
+    if args.verify is not None and (args.check or args.upgrade):
+        parser.error("--check 和 --upgrade 仅与 --user 或 --project 配合使用。")
     try:
         message, limited = run(args)
     except (InstallError, OSError, UnicodeError, RuntimeError) as err:

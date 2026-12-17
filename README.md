@@ -4,7 +4,7 @@
 
 让上次改了三遍才定下来的要求，出现在下次的第一稿里。这个技能帮你从聊天里提炼出**最后选了什么、为什么这样改、下次怎么做**。小结可以存成普通 Markdown 文件，换个 AI 也能用。
 
-**[交给 AI 安装](INSTALL.md)** · [下载 v0.1.1 正式版完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1/Maintain-AI-Preferences-v0.1.1.zip) · [v0.1.0 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [English](README.en.md)
+**[交给 AI 安装](INSTALL.md)** · [下载 v0.2.0 正式版完整包（ZIP）](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.2.0/Maintain-AI-Preferences-v0.2.0.zip) · [v0.1.1 历史版本](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.1) · [English](README.en.md)
 
 > **给代装的 AI**　请按[安装说明](INSTALL.md)先检查用户级与项目级是否有同名技能。安装成功后，把说明开头的三行直接告诉用户，包括新项目收尾时机、旧项目如何补做和小结去向。
 
@@ -55,13 +55,33 @@ $maintain-ai-preferences 总结一下项目
 
 [用两条新对话试试这个例子](examples/Two-windows.md) · 全程用虚构资料，无需提供私人笔记。
 
+## v0.2.0 有什么新用法？
+
+**上次纠正过，这次直接看成品。** 如果 AI 把“这次不写计划”记成“以后都不写”，在原对话纠正它。把修正过的几行带到下一次，让它继续写周报。计划有了就写，没定就不编。可以再试一份计划还没定的周报，看它能否根据新情况做出不同选择。
+
+在新窗口里附上纠正后的那一篇小结，点选技能，也可以这样说。
+
+~~~text
+$maintain-ai-preferences 读我附上的周报小结，继续写这周的团队周报。网店已开始接单，小林周五前确认运费，下周上线退款功能。只给成稿。
+~~~
+
+- **问现在，也能追溯当时。** “当时我怎么说的？现在按哪一版？”分别核对原话和最新决定。有新日期的旧副本也可能已经过时。
+- **交接前看看哪些记录值得复查。** 打开 `Start.html`，在“准备交接”里选择工作台导出的记录。它会按发生或确认日期逐条提示，原文件保持不变。
+- **从 v0.1.1 升级。** [升级指南](INSTALL.md)介绍怎样先检查、再备份升级。原有项目笔记直接沿用，个性化提示词仍由你决定是否追加。
+
 ## 交给 AI 安装
 
 把下面这句话发给能安装技能的 AI。希望多个旧项目都能用时，选用户级安装。
 
 ```text
-请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
+请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.2.0/INSTALL.md 为我安装这个 Codex 技能，安装成功后直接告诉我怎么用。
 ```
+
+已经用上原版 v0.1.1？改发这一句。
+
+~~~text
+请按 https://github.com/ICstudy/maintain-ai-preferences/blob/v0.2.0/INSTALL.md 在原范围升级到 v0.2.0。先只读检查，确认是未改动的公开版 v0.1.1 才备份升级。遇到私人改版或多份安装就停下。不要改我的笔记或个性化指令。
+~~~
 
 安装成功后，代装的 AI 应主动告诉你什么时候总结、旧项目怎么补做，以及小结留在哪里。如果安装工具只复制文件，没给出提醒，可以点选技能，问一句“刚装好，怎么开始？”
 

@@ -75,8 +75,8 @@ class Starter(unittest.TestCase):
             self.assertEqual(s.count("```") % 2, 0)
             for ref in re.findall(r"\]\(([^)]+)\)", s):
                 if ref in {
-                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1/Maintain-AI-Preferences-v0.1.1.zip",
-                    "https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0",
+                    "https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.2.0/Maintain-AI-Preferences-v0.2.0.zip",
+                    "https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.1",
                 }:
                     self.assertIn(name, {"README.md", "README.en.md"})
                     continue
@@ -88,12 +88,23 @@ class Starter(unittest.TestCase):
         front, body = s.removeprefix("---\n").split("\n---\n", 1)
         self.assertEqual(front.splitlines()[0], "name: " + SKILL.name)
         self.assertTrue(1 <= len(json.loads(front.splitlines()[1].split(": ", 1)[1])) <= 1024)
-        self.assertIn('version: "0.1.1"', front)
+        self.assertIn('version: "0.2.0"', front)
         receipt = body.split("~~~text\n", 1)[1].split("\n~~~", 1)[0]
         self.assertEqual(len(receipt.splitlines()), 3)
         self.assertIn(receipt, (ROOT / "INSTALL.md").read_text(encoding="utf-8"))
         self.assertLess(len(body.splitlines()), 500)
         self.assertFalse((SKILL / "scripts").exists())
+
+    def test_release(self):
+        version = "v0.2.0"
+        base = "https://github.com/ICstudy/maintain-ai-preferences/"
+        for name in ("README.md", "README.en.md"):
+            doc = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(base + "blob/" + version + "/INSTALL.md", doc)
+            self.assertIn(base + "releases/download/" + version +
+                          "/Maintain-AI-Preferences-" + version + ".zip", doc)
+        self.assertIn("AI-Memory-" + version + ".zip", self.html)
+        self.assertIn(">" + version + "</span>", self.html)
 
     def test_download(self):
         encoded = re.search(r"const starterBase64='([^']+)';", self.html).group(1)

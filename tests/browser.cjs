@@ -12,7 +12,7 @@ async function run(){
  const results=[];
  function pass(s){results.push(s);console.log('ok',s)}
  try{
- const page=await browser.newPage({viewport:{width:1400,height:900},acceptDownloads:true});
+ const page=await browser.newPage({viewport:{width:1400,height:900},acceptDownloads:true,timezoneId:'America/Los_Angeles'});
  const requests=[],errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(!r.url().startsWith("file:")&&!r.url().startsWith("blob:"))requests.push(r.resourceType())});
@@ -40,7 +40,8 @@ async function run(){
  assert.ok(await find('#download').isDisabled());
  await click('#toggle');assert.ok(await find('#help').isVisible());await click('#toggle');
  pass('Empty on first open, no auto-fill, six record types');
- const seed=await download('#seed');assert.equal(seed.name,'AI-Memory-v0.1.1.zip');
+ assert.equal(await txt('.ver'),'v0.2.0');
+ const seed=await download('#seed');assert.equal(seed.name,'AI-Memory-v0.2.0.zip');
  const data=fs.readFileSync(root,'utf8').match(/const starterBase64='([A-Za-z0-9+/=]+)'/)[1];
  assert.ok(seed.data.equals(Buffer.from(data,'base64')));
  pass('Actual starter ZIP download matches embedded library');
@@ -77,6 +78,7 @@ async function run(){
  await click('#kinds button:first-child');assert.equal(await read('#preview'),demo);
  pass('Import preserves drafts on cancel and invalid files, requires confirmation, revised note reopens');
  let pending;
+ const exportsByKind={1:demo,2:pref.data.toString()};
  for(const i of [3,4,5,6]){
   await click('#kinds button:nth-child('+i+')');
   await fill('#f-title','项目-'+i);await fill('#f-src','测试说明');
@@ -86,6 +88,7 @@ async function run(){
   assert.ok(await find('#download').isEnabled());
   const saved=await download('#download');
   assert.equal(saved.data.toString(),await read('#preview'));
+  exportsByKind[i]=saved.data.toString();
   page.once('dialog',d=>d.accept());await roundtrip(saved);
   assert.equal(await read('#f-title'),'项目-'+i);
   assert.match(await txt('#loaded'),/修订记录/);
@@ -140,6 +143,7 @@ async function run(){
  page.once('dialog',d=>d.accept());await click('#empty');
  assert.equal(await read('#packet'),'');assert.equal(await count('#chosen li'),0);
  assert.ok(await find('#shareDownload').isDisabled());
+ assert.ok(await find('#review').isHidden());
  pass('Imported text remains inert, handoff can be cleared');
  await click('#writeTab');
 
@@ -243,7 +247,94 @@ async function run(){
  assert.match(await txt('#msg'),/拆成几篇/);assert.ok(await find('#copy').isEnabled());
  await fill('#f-line0','已经缩短');assert.ok(await find('#download').isEnabled());
  pass('Final UTF-8 bytes at limit minus one, exactly 256 KiB and one byte over in ASCII and Chinese, long text recovery');
+ // March 30, 23:30 in Los Angeles, already March 31 in UTC. The 30-day
+ // boundary lands on leap day, with a daylight-saving change in between.
+ await page.clock.setFixedTime(new Date('2024-03-31T06:30:00Z'));
+ await page.reload();
  await click('#shareTab');
+ const resetHandoff=async()=>{
+  page.once('dialog',d=>d.accept());await click('#empty');
+  assert.equal(await read('#packet'),'');assert.equal(await count('#chosen li'),0);
+  assert.ok(await find('#review').isHidden());
+ };
+ const dateAgo=days=>new Date(Date.UTC(2024,2,30-days)).toISOString().slice(0,10);
+ const dated=(s,days)=>s.replace(/^- 记录日期　.*$/m,'- 记录日期　2022-01-01')
+  .replace(/^- 最近修订　.*$/m,'- 最近修订　2024-03-30')
+  .replace('发生或确认日期　未注明','发生或确认日期　'+dateAgo(days));
+ const selection=[];
+ for(const [i,threshold] of [[1,30],[2,180],[3,90],[5,90]]){
+  for(const age of [threshold-1,threshold])selection.push(file('虚构-'+i+'-'+age+'.md',dated(exportsByKind[i],age)));
+ }
+ await set(selection);
+ assert.equal(await count('#chosen li'),8);assert.equal(await count('#chosen .checkDate'),4);
+ assert.match(await txt('#reviewSummary'),/已选 8 份 · 复查提醒 4 份/);
+ await click('#reviewSummary');
+ assert.match(await txt('#review'),/记录和修订日期不参与/);
+ for(const [i,threshold] of [30,180,90,90].entries()){
+  const early=await find('#chosen small').nth(2*i).innerText(),due=await find('#chosen small').nth(2*i+1).innerText();
+  assert.ok(early.includes((threshold-1)+' 天前')&&early.includes('复查参考 '+threshold+' 天'),early);
+  assert.ok(due.includes(threshold+' 天前')&&due.includes('建议复查'),due);
+ }
+ const packet=await read('#packet');
+ assert.equal((packet.match(/^## 记录 /gm)||[]).length,8);
+ assert.doesNotMatch(packet,/建议复查|复查提醒|复查参考/);
+ assert.equal((await download('#shareDownload')).data.toString(),packet);
+ await click('#chosen button >> nth=1');
+ assert.match(await txt('#reviewSummary'),/已选 7 份 · 复查提醒 3 份/);
+ await resetHandoff();
+ pass('Local calendar-day boundaries for project, preference, context and method, notices excluded from export');
+
+ await set([file('未注明.md',demo),file('未来.md',dated(exportsByKind[2],-1)),
+  file('旧案例.md',dated(exportsByKind[4],720)),file('旧项目.md',dated(fromOld,31).replace(/\n/g,'\r\n')),
+  file('今日.md',dated(demo,0)),file('无日期案例.md',exportsByKind[4])]);
+ const labels=await find('#chosen small').allInnerTexts();
+ assert.match(labels[0],/未注明发生或确认日期/);
+ assert.match(labels[1],/2024-03-31 是未来日期/);
+ assert.match(labels[2],/历史参考/);assert.doesNotMatch(labels[2],/建议复查|过期|失效/);
+ assert.match(labels[3],/31 天前.*建议复查/);
+ assert.match(labels[4],/今天/);assert.doesNotMatch(labels[4],/建议复查/);
+ assert.match(labels[5],/历史参考.*未注明/);
+ assert.match(await txt('#reviewSummary'),/复查提醒 4 份/);
+ assert.match(await read('#packet'),/2024-03-31/);
+ await resetHandoff();
+ pass('Missing, future and current dates, historical cases and legacy CRLF files ignore creation and revision dates');
+
+ const ordinary='    注意行首缩进\n# 格式指南\n\n这篇笔记解释“待确认，不能当作偏好”。\n> - 类别　待确认事项\n正文  ';
+ const sampleProject=dated(demo,31);
+ const inputs=[ordinary,sampleProject.replace('2024-02-28','2024-02-31'),
+  sampleProject.replace('项目记录','本人已确认'),sampleProject.replace('字段行数　','字段行数　0,'),
+  sampleProject.replace('## 决定与原因','## 无效字段'),sampleProject.replace('类别　项目交接','类别　未知')];
+ await set(inputs.map((s,i)=>file('a'.repeat(96)+i+'.md',s)));
+ assert.equal(await count('#chosen li'),inputs.length);
+ assert.equal(await count('#chosen .checkDate'),0);
+ assert.match(await txt('#reviewSummary'),/自行核对 6 份/);
+ for(const s of inputs)assert.ok((await read('#packet')).includes(s.replace(/\n$/,'').split('\n').map(l=>'> '+l).join('\n')));
+ for(const width of [320,390,810,1366]){
+  await page.setViewportSize({width,height:810});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'handoff at '+width);
+ }
+ await resetHandoff();
+ pass('Ordinary Markdown is preserved, malformed dates, status, type and field boundaries get no age estimate, narrow layouts fit');
+
+ const reviewLater=exportsByKind[6];
+ const customPending=fs.readFileSync(path.join(__dirname,'..','Review-Later','_template.md'),'utf8').replace(/^# .+$/m,'# 测试笔记');
+ const frontMatter='---\ntags: [example]\n---\n';
+ await set([file('引用.md',sampleProject.replace('模拟的定稿反馈','引用“待确认，不能当作偏好”'))]);
+ const keep=await read('#packet');
+ assert.match(keep,/待确认，不能当作偏好/);assert.equal(await count('#chosen .checkDate'),1);
+ for(const blocked of [customPending,frontMatter+customPending,frontMatter+reviewLater,frontMatter+'# 待确认事项\n内容',
+  '# 测试\n\n这里是说明\n- 状态　待确认，不能当作偏好','# 待确认事项\n\n尚未得到答复。','- 类别　待确认事项\n\n尚未得到答复。',
+  '# 自选标题\n\n- 状态　待确认，不能当作偏好\n\n记录内容','- 状态：待确认，不能当作偏好',
+  reviewLater,reviewLater.replace(/^- 字段行数　.*\n/m,'').replace(/^- 最近修订　.*\n/m,''),
+  reviewLater.replace('字段行数　','字段行数　0,'),reviewLater.replace('待确认，不能当作偏好','本人已确认'),
+  reviewLater.replace('类别　待确认事项','类别　已确认偏好'),
+  reviewLater.replace('类别　待确认事项','类别　已确认偏好').replace('待确认，不能当作偏好','本人已确认')]){
+  await set([file('正常.md',demo),file('暂存.markdown',blocked.replace(/\n/g,'\r\n'))]);
+  assert.match(await txt('#inputMsg'),/待确认.*本批未添加/);
+  assert.equal(await count('#chosen li'),1);assert.equal(await read('#packet'),keep);
+ }
+ await resetHandoff();
+ pass('Pending exports block the entire new batch even with legacy or damaged metadata, existing notes stay intact');
  await fill('#packet','temporary');
  await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('simulated')}});
  await click('#shareCopy');

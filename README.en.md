@@ -4,7 +4,7 @@
 
 [中文说明](README.md) · [Installation guide in Chinese](INSTALL.md)
 
-**[Download the v0.1.1 release (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.1.1/Maintain-AI-Preferences-v0.1.1.zip)** · [Original v0.1.0 release](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.0) · [MIT license](LICENSE)
+**[Download the v0.2.0 release (ZIP)](https://github.com/ICstudy/maintain-ai-preferences/releases/download/v0.2.0/Maintain-AI-Preferences-v0.2.0.zip)** · [Previous release (v0.1.1)](https://github.com/ICstudy/maintain-ai-preferences/releases/tag/v0.1.1) · [MIT license](LICENSE)
 
 **For the AI installing this skill**　Follow [INSTALL.md](INSTALL.md). Check both user and project locations before copying. If another copy is active, stop and let the user know. After verifying the installation, tell the user where the skill is available and include all three tips in your reply.
 
@@ -50,12 +50,19 @@ A useful first draft could look like this.
 
 This time you have a plan, so the section returns. You didn't have to explain the order again.
 
+## New in v0.2.0
+
+- Ask “What did I say at the time, and what are we using now?” The skill separates the original evidence from later revisions. A newer copy of an old plan cannot confirm that it ran.
+- Give the next chat a correction, then try a similar task with one condition changed. Look at the actual draft. A successful test alone cannot establish a lasting preference.
+- When you select workbench notes for a handoff, the page flags project records after 30 days, context and methods after 90, and confirmed preferences after 180. It uses the event or confirmation date. A reminder never changes your notes. Cases remain historical evidence.
+- To upgrade an unmodified v0.1.1 user installation, unpack the full kit and run `python3 -IB install.py --user --upgrade --check`. After a successful check, repeat without `--check`. For project scope, replace `--user` with `--project "project directory"`. The installer backs up the five original files in a ZIP under the selected scope's `.agents/`. It stops on customizations or conflicts. Keep existing notes and personal instructions as they are.
+
 ## Installing the skill
 
 Send this request to an assistant that can install Codex skills.
 
 ```text
-Please install this Codex skill using https://github.com/ICstudy/maintain-ai-preferences/blob/v0.1.1/INSTALL.md and tell me how to use it when you finish.
+Please install this Codex skill using https://github.com/ICstudy/maintain-ai-preferences/blob/v0.2.0/INSTALL.md and tell me how to use it when you finish.
 ```
 
 For multiple projects, use the `.agents/skills/` directory under your home directory. For one project, use the project's `.agents/skills/` directory. Choose one location, check for existing copies, and keep the entire skill folder together. If your installer only copies files, select the skill and ask “How do I get started?”
